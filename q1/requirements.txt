@@ -1,0 +1,21 @@
+# --- Core orchestration ---
+langchain>=0.3.0
+langchain-core>=0.3.0
+langchain-community>=0.3.0
+langgraph>=0.2.40
+deepagents>=0.0.5
+
+# --- LLM providers (configurable via .env) ---
+langchain-groq>=0.2.0        # prod
+langchain-ollama>=0.2.0      # local
+
+# --- Embeddings + vector store ---
+langchain-huggingface>=0.1.0
+sentence-transformers>=3.0.0
+langchain-chroma>=0.1.4
+chromadb>=0.5.0
+
+# --- Document loading / config ---
+pypdf>=4.0.0
+pydantic-settings>=2.4.0
+python-dotenv>=1.0.0

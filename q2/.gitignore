@@ -1,0 +1,8 @@
+# Trained artifacts and generated outputs are reproducible from main.py.
+models/
+outputs/
+checkpoints/
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
