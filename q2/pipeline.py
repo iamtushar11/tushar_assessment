@@ -9,16 +9,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-# numpy 2.0 on macOS (Accelerate BLAS) raises *spurious* FPE warnings from
-# matmul ("divide by zero / overflow / invalid value encountered in matmul").
-# Verified the numerical results are correct (match a float64 reference to 1e-6),
-# so these are cosmetic only — silence them to keep output readable.
+
 warnings.filterwarnings("ignore", message=".*encountered in matmul.*", category=RuntimeWarning)
 
-# Deterministic runs across numpy / torch / sklearn.
+
 SEED = 42
 
-# Repo layout: <repo>/q2/pipeline.py -> data lives at <repo>/data.
+
 _Q2_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _Q2_DIR.parent
 DATA_DIR = _REPO_ROOT / "data"
@@ -27,7 +24,6 @@ OUTPUTS_DIR = _Q2_DIR / "outputs"
 
 BASELINE_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
-# Human-readable names + a stable colour order for plots.
 EMBEDDER_LABELS = {
     "baseline": "Baseline (frozen MiniLM)",
     "tsdae": "TSDAE (domain-adapted)",
@@ -48,9 +44,7 @@ def _seed_everything() -> None:
         pass
 
 
-# --------------------------------------------------------------------------- #
-# 1. Preprocessing
-# --------------------------------------------------------------------------- #
+
 def _clean_legal_text(text: str) -> str:
     """Light cleaning tuned for court filings.
 
@@ -65,11 +59,10 @@ def _clean_legal_text(text: str) -> str:
         stripped = line.strip()
         if not stripped:
             continue
-        # Drop lines that are just a number (page/line gutters).
+        
         if re.fullmatch(r"\d{1,4}", stripped):
             continue
-        # Strip a leading line-number gutter like "12  Text..." (common in
-        # deposition / district-court transcripts).
+        
         stripped = re.sub(r"^\d{1,3}\s{2,}", "", stripped)
         lines.append(stripped)
     joined = " ".join(lines)
@@ -153,9 +146,8 @@ def _sentence_split(chunks: list[str], max_sentences: int = 4000) -> list[str]:
     return sents
 
 
-# --------------------------------------------------------------------------- #
-# 2. Custom embedders — training / fitting
-# --------------------------------------------------------------------------- #
+
+
 def train_tsdae_embedder(
     chunks: list[str],
     base_model: str = BASELINE_MODEL,
@@ -165,19 +157,7 @@ def train_tsdae_embedder(
     lr: float = 3e-5,
     max_sentences: int = 4000,
 ):
-    """Continue-train ``base_model`` on the legal corpus with TSDAE (unsupervised).
-
-    TSDAE (Transformer-based Denoising AutoEncoder, Wang et al. 2021) corrupts
-    each input sentence by deleting ~60% of its tokens and trains the encoder so
-    a decoder can reconstruct the original from the pooled embedding. No labels
-    needed — ideal for a small, unlabeled domain corpus.
-
-    We start from the *pretrained* MiniLM transformer but attach **CLS pooling**,
-    exactly as the TSDAE authors recommend: mean pooling here collapses (every
-    pair ends up ~0.9 cosine) on such a small corpus, whereas CLS pooling keeps
-    the space discriminative. The baseline stays the off-the-shelf mean-pooled
-    ``all-MiniLM-L6-v2`` — the honest "generic vs. domain-specific" comparison.
-    """
+    
     _seed_everything()
     from torch.utils.data import DataLoader
     from sentence_transformers import SentenceTransformer, datasets, losses, models
@@ -214,12 +194,7 @@ def build_tfidf_svd_embedder(
     n_components: int = 128,
     out_dir: Path | str = MODELS_DIR / "tfidf_svd",
 ):
-    """Fit a classical TF-IDF -> TruncatedSVD (LSA) embedder on the legal corpus.
-
-    Its entire vocabulary is learned from these documents, so it is inherently
-    domain-specific, deterministic and instant on CPU. Returns
-    ``(vectorizer, svd)``; embeddings are produced by ``_tfidf_svd_transform``.
-    """
+    
     from sklearn.feature_extraction.text import TfidfVectorizer
     from sklearn.decomposition import TruncatedSVD
 
@@ -261,9 +236,7 @@ def _tfidf_svd_transform(chunks: list[str], vectorizer, svd) -> np.ndarray:
     return _l2_normalize(svd.transform(vectorizer.transform(chunks)).astype(np.float32))
 
 
-# --------------------------------------------------------------------------- #
-# 3. Embedding generation
-# --------------------------------------------------------------------------- #
+
 def embed_corpus(
     chunks: list[str],
     tsdae_model=None,
@@ -381,7 +354,7 @@ def evaluate_all(
     k_neighbors: int = 5,
     k_clusters: int = 5,
 ) -> pd.DataFrame:
-    """Run ``evaluate`` for every embedder; returns a tidy metrics DataFrame."""
+    
     rows = {
         name: evaluate(mat, true_labels, k_neighbors=k_neighbors, k_clusters=k_clusters)
         for name, mat in embeddings.items()
@@ -495,9 +468,7 @@ def plot_neighbor_precision(metrics: pd.DataFrame, key: str):
     return fig
 
 
-# --------------------------------------------------------------------------- #
-# 7. Orchestration
-# --------------------------------------------------------------------------- #
+
 @dataclass
 class PipelineResult:
     chunks: list[str]
@@ -514,11 +485,7 @@ def run_pipeline(
     k_clusters: int = 5,
     save_outputs: bool = True,
 ) -> PipelineResult:
-    """End-to-end: preprocess -> train embedders -> embed -> cluster -> evaluate.
 
-    Shared by ``main.py`` and the notebook. When ``save_outputs`` is set, writes
-    ``outputs/metrics.csv`` and ``outputs/metrics.json``.
-    """
     _seed_everything()
     chunks, meta = load_and_chunk(data_dir)
     true_labels = pd.factorize(meta["source"])[0]
