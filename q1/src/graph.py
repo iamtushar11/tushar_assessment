@@ -1,17 +1,3 @@
-"""LangGraph multi-agent RAG pipeline.
-
-Three simple agent roles wired as graph nodes:
-
-    retrieve  -> grade -> generate           (documents look relevant)
-    retrieve  -> grade -> rewrite -> retrieve (weak; try a better query, capped)
-
-* Retriever : similarity search over the Chroma index.
-* Grader    : an LLM judges whether the chunks actually answer the question.
-              If not, it loops back through a query rewrite up to MAX_GRADE_RETRIES
-              times — this bounds both latency and Groq API calls.
-* Answerer  : synthesises a grounded answer with [source p.N] citations.
-"""
-
 from __future__ import annotations
 
 from typing import TypedDict

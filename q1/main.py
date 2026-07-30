@@ -1,15 +1,3 @@
-"""Q1 sample entrypoint — wires the required function calls together.
-
-Examples
---------
-    python main.py --ingest                 # build the Chroma index from data/
-    python main.py --ask "..."              # answer via BOTH flows
-    python main.py --visualize              # write docs/graph.png + print Mermaid
-    python main.py                          # ingest (if needed) + run a demo question
-
-Provider is chosen entirely from .env (LLM_PROVIDER=ollama|groq).
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -31,7 +19,7 @@ def _banner(title: str) -> None:
 
 
 def answer(question: str) -> None:
-    """Run a question through both the LangGraph and DeepAgents flows."""
+
     if not index_is_populated():
         print("No index found — ingesting first.")
         ingest()

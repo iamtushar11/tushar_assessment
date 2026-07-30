@@ -1,17 +1,3 @@
-"""Q2 sample entrypoint — wires the required function calls together.
-
-Runs the full domain-embedder study headless on CPU and writes plots + a metrics
-table to ``outputs/``. The research notebook (``research.ipynb``) calls the same
-``pipeline`` functions for an interactive, narrated version.
-
-Examples
---------
-    python main.py                     # full pipeline (train both embedders + evaluate)
-    python main.py --tsdae-epochs 2    # train TSDAE a little longer
-    python main.py --svd-dims 64       # shorter classical embeddings
-    python main.py --no-plots          # metrics only, skip figures
-"""
-
 from __future__ import annotations
 
 import argparse

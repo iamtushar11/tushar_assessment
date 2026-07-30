@@ -1,12 +1,3 @@
-"""Ingestion pipeline: load PDFs -> chunk -> embed -> persist to Chroma.
-
-Chunking uses ``RecursiveCharacterTextSplitter``. For dense legal prose it is a
-good default: it splits on paragraph/sentence boundaries first and only falls
-back to hard character cuts, so clauses mostly stay intact. Per-page loading
-keeps ``source`` + ``page`` metadata on every chunk, which powers citations in
-the answer step. (Semantic chunking is a natural future upgrade.)
-"""
-
 from __future__ import annotations
 
 from pathlib import Path

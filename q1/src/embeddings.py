@@ -1,9 +1,3 @@
-"""Embedding factory — a small open-source HuggingFace model.
-
-Embeddings run locally in every environment (no API, no rate limits), which also
-keeps the Chroma index consistent regardless of which generation LLM is active.
-"""
-
 from __future__ import annotations
 
 from functools import lru_cache

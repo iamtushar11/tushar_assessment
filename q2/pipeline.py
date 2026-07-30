@@ -1,24 +1,3 @@
-"""Core pipeline for the Q2 domain-specific legal embedder.
-
-Every reusable function lives here so that both the research notebook
-(``research.ipynb``) and the sample entrypoint (``main.py``) call *identical*
-code — the notebook narrates and renders plots inline, ``main.py`` runs the same
-steps headless. Nothing here needs a GPU.
-
-The comparison is three-way over the ~5 legal PDFs in ``data/``:
-
-* ``baseline``    — frozen ``all-MiniLM-L6-v2`` (generic, pretrained).
-* ``tsdae``       — the *same* MiniLM continue-trained unsupervised on the legal
-                    corpus with TSDAE. Because the baseline is the same model
-                    without adaptation, any delta is purely domain adaptation.
-* ``tfidf_svd``   — TF-IDF + TruncatedSVD (LSA) fit only on the legal corpus; a
-                    classical, deterministic domain-specific embedder.
-
-Each chunk carries its source document as a label, so clustering quality can be
-measured both intrinsically (silhouette) and against the true document grouping
-(ARI / NMI / neighbour precision).
-"""
-
 from __future__ import annotations
 
 import json

@@ -1,11 +1,3 @@
-"""Minimal DeepAgents flow over the same Chroma index.
-
-DeepAgents wraps a planning-capable agent loop (todo planning + tool use) around
-the model. Here it is deliberately small: one retrieval tool and a focused
-instruction. It shares the vector store with the LangGraph flow, so no separate
-ingestion is needed.
-"""
-
 from __future__ import annotations
 
 from langchain_core.tools import tool

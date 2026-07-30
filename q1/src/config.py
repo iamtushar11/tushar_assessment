@@ -1,10 +1,3 @@
-"""Central configuration, loaded from environment / .env.
-
-Everything tunable lives here so the rest of the code stays declarative. The
-only thing that changes between local and prod is ``LLM_PROVIDER`` — embeddings,
-chunking and the vector store are identical in both environments.
-"""
-
 from __future__ import annotations
 
 from functools import lru_cache
@@ -19,8 +12,7 @@ _REPO_ROOT = _Q1_DIR.parent
 
 
 class Settings(BaseSettings):
-    """Runtime settings resolved from the environment (see ``.env.example``)."""
-
+    
     model_config = SettingsConfigDict(
         env_file=str(_Q1_DIR / ".env"),
         env_file_encoding="utf-8",
@@ -66,5 +58,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Cached singleton so config is parsed once per process."""
+   
     return Settings()

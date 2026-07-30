@@ -1,10 +1,3 @@
-"""LLM factory — swaps between local Ollama and prod Groq via config.
-
-The rest of the app only ever calls :func:`get_llm`; it never imports a provider
-directly. Groq usage is wrapped with a client-side rate limiter plus retries so
-the free tier's 429s are handled gracefully.
-"""
-
 from __future__ import annotations
 
 from functools import lru_cache

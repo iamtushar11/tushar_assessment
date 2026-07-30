@@ -1,9 +1,3 @@
-"""Render the LangGraph pipeline to a diagram for reference.
-
-Writes a Mermaid PNG when a renderer is available, and always prints the Mermaid
-source (which also lives in the README) as a dependency-free fallback.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path
@@ -14,7 +8,7 @@ _DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 
 
 def render(png_path: Path | None = None) -> str:
-    """Return the graph's Mermaid source and, if possible, write a PNG."""
+    
     graph = build_graph().get_graph()
     mermaid = graph.draw_mermaid()
 
